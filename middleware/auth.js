@@ -9,7 +9,7 @@ const auth = async (req, res, next) => {
     if (!header || !header.startsWith("Basic ")) return unauthorized(res);
 
     const decoded = Buffer.from(header.split(" ")[1], "base64").toString("utf8");
-    const i = decoded.indexOf(":"); // split on the FIRST colon only
+    const i = decoded.indexOf(":"); 
     if (i === -1) return unauthorized(res);
 
     const email = decoded.slice(0, i).trim().toLowerCase();

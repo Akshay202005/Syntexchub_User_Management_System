@@ -4,7 +4,6 @@ import Users from "./Users";
 import { setAuth, clearAuth } from "./api";
 
 export default function App() {
-  // credentials are kept in memory only (never in localStorage)
   const [creds, setCreds] = useState(null);
 
   const handleLogin = ({ email, password }) => {
@@ -17,7 +16,6 @@ export default function App() {
     setCreds(null);
   };
 
-  // called when the logged-in user changes their own email/password
   const handleCredsChange = (email, password) => {
     setAuth(email, password);
     setCreds({ email, password });

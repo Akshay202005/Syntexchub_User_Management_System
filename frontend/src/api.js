@@ -4,7 +4,7 @@ const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api",
 });
 
-// UTF-8 safe Base64 (btoa alone fails on characters like ₹)
+
 const toBase64 = (s) =>
   btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 

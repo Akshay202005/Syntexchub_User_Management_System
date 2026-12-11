@@ -40,7 +40,7 @@ export default function Login({ onSuccess }) {
     try {
       if (isRegister) await api.post("/users", form);
       setAuth(form.email, form.password);
-      await api.get("/users"); // verifies the credentials
+      await api.get("/users"); 
       onSuccess({ email: form.email, password: form.password });
     } catch (err) {
       clearAuth();

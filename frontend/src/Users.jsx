@@ -51,7 +51,7 @@ export default function Users({ creds, onLogout, onCredsChange }) {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [modal, setModal] = useState(null); // { user: null } = add, { user } = edit
+  const [modal, setModal] = useState(null); 
   const [deleting, setDeleting] = useState(null);
   const [toast, setToast] = useState(null);
 
@@ -59,7 +59,6 @@ export default function Users({ creds, onLogout, onCredsChange }) {
   const isMe = (u) => u.email.toLowerCase() === me;
 
   const handleError = (err) => {
-    // credentials no longer valid -> back to login
     if (err.response?.status === 401) return onLogout();
     setToast({
       type: "error",
@@ -82,7 +81,6 @@ export default function Users({ creds, onLogout, onCredsChange }) {
     load();
   }, []);
 
-  // auto-dismiss toast
   useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => setToast(null), 3500);
@@ -98,7 +96,6 @@ export default function Users({ creds, onLogout, onCredsChange }) {
     );
   }, [users, search]);
 
-  // used by UserModal; throws on failure so the modal can show the message
   const saveUser = async (payload) => {
     try {
       if (modal.user) {
@@ -125,7 +122,7 @@ export default function Users({ creds, onLogout, onCredsChange }) {
   const confirmDelete = async () => {
     try {
       await api.delete(`/users/${deleting._id}`);
-      if (isMe(deleting)) return onLogout(); // deleted own account
+      if (isMe(deleting)) return onLogout(); 
       setToast({ type: "success", message: "User deleted" });
       setDeleting(null);
       await load();

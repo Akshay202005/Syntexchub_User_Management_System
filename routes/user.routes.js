@@ -4,11 +4,9 @@ import auth from "../middleware/auth.js";
 
 const router = express.Router();
 
-// forwards rejected promises to the error handler (works on Express 4 and 5)
 const asyncHandler = (fn) => (req, res, next) =>
   Promise.resolve(fn(req, res, next)).catch(next);
 
-// never send the password hash back
 const toPublic = (u) => ({
   _id: u._id,
   name: u.name,
@@ -17,7 +15,6 @@ const toPublic = (u) => ({
   updatedAt: u.updatedAt,
 });
 
-// CREATE (public)
 router.post(
   "/",
   asyncHandler(async (req, res) => {
@@ -27,10 +24,8 @@ router.post(
   })
 );
 
-// everything below requires Basic Auth
 router.use(auth);
 
-// READ all
 router.get(
   "/",
   asyncHandler(async (req, res) => {
@@ -39,7 +34,6 @@ router.get(
   })
 );
 
-// READ one
 router.get(
   "/:id",
   asyncHandler(async (req, res) => {
@@ -49,7 +43,6 @@ router.get(
   })
 );
 
-// UPDATE (findById + save so the password hook runs)
 router.put(
   "/:id",
   asyncHandler(async (req, res) => {
@@ -59,14 +52,13 @@ router.put(
     const { name, email, password } = req.body;
     if (name !== undefined) user.name = name;
     if (email !== undefined) user.email = email;
-    if (password) user.password = password; // re-hashed by pre("save")
+    if (password) user.password = password; 
 
     await user.save();
     res.json(toPublic(user));
   })
 );
 
-// DELETE
 router.delete(
   "/:id",
   asyncHandler(async (req, res) => {

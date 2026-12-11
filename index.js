@@ -13,15 +13,12 @@ app.get("/", (req, res) => {
   res.json({ message: "User Management API running" });
 });
 
-// user routes will be mounted here in Step 3
 app.use("/api/users", userRoutes);
 
-// 404 handler
 app.use((req, res) => {
   res.status(404).json({ message: "Route not found" });
 });
 
-// central error handler
 app.use((err, req, res, next) => {
   if (err.name === "ValidationError") {
     const messages = Object.values(err.errors).map((e) => e.message);
@@ -37,7 +34,6 @@ app.use((err, req, res, next) => {
   res.status(err.status || 500).json({ message: err.message || "Server error" });
 });
 
-//
 const PORT = process.env.PORT || 5000;
 
 mongoose

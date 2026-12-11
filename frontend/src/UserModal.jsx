@@ -16,7 +16,6 @@ export default function UserModal({ user, onClose, onSubmit }) {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
-  // close on Escape
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
@@ -33,7 +32,7 @@ export default function UserModal({ user, onClose, onSubmit }) {
     try {
       const payload = { name: form.name, email: form.email };
       if (form.password) payload.password = form.password;
-      await onSubmit(payload); // parent closes the modal on success
+      await onSubmit(payload); 
     } catch (err) {
       setError(err.response?.data?.message || "Something went wrong");
       setSaving(false);
