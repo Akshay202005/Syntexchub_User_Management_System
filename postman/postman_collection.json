@@ -1,0 +1,96 @@
+{
+  "info": {
+    "name": "User Management API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "email", "value": "akshay@test.com" },
+    { "key": "password", "value": "secret123" },
+    { "key": "userId", "value": "" }
+  ],
+  "auth": {
+    "type": "basic",
+    "basic": [
+      { "key": "username", "value": "{{email}}", "type": "string" },
+      { "key": "password", "value": "{{password}}", "type": "string" }
+    ]
+  },
+  "item": [
+    {
+      "name": "01 Register user (public)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('201 (new) or 409 (already registered)', () => pm.expect([201, 409]).to.include(pm.response.code));"] } }],
+      "request": { "auth": { "type": "noauth" }, "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"name\":\"Akshay\",\"email\":\"{{email}}\",\"password\":\"{{password}}\"}" }, "url": "{{baseUrl}}/users" }
+    },
+    {
+      "name": "02 Duplicate email -> 409",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status 409', () => pm.response.to.have.status(409));"] } }],
+      "request": { "auth": { "type": "noauth" }, "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"name\":\"Akshay\",\"email\":\"{{email}}\",\"password\":\"{{password}}\"}" }, "url": "{{baseUrl}}/users" }
+    },
+    {
+      "name": "03 Missing name -> 400",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status 400', () => pm.response.to.have.status(400));"] } }],
+      "request": { "auth": { "type": "noauth" }, "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"email\":\"noname@test.com\",\"password\":\"secret123\"}" }, "url": "{{baseUrl}}/users" }
+    },
+    {
+      "name": "04 Short password -> 400",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status 400', () => pm.response.to.have.status(400));"] } }],
+      "request": { "auth": { "type": "noauth" }, "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"name\":\"Short\",\"email\":\"short@test.com\",\"password\":\"123\"}" }, "url": "{{baseUrl}}/users" }
+    },
+    {
+      "name": "05 Get all, no auth -> 401",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status 401', () => pm.response.to.have.status(401));"] } }],
+      "request": { "auth": { "type": "noauth" }, "method": "GET", "header": [], "url": "{{baseUrl}}/users" }
+    },
+    {
+      "name": "06 Get all, wrong password -> 401",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status 401', () => pm.response.to.have.status(401));"] } }],
+      "request": { "auth": { "type": "basic", "basic": [{ "key": "username", "value": "{{email}}", "type": "string" }, { "key": "password", "value": "wrong123", "type": "string" }] }, "method": "GET", "header": [], "url": "{{baseUrl}}/users" }
+    },
+    {
+      "name": "07 Get all, valid auth -> 200",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));", "pm.test('Returns an array', () => pm.expect(pm.response.json()).to.be.an('array'));", "pm.test('No passwords in response', () => pm.expect(pm.response.json().every(u => !('password' in u))).to.be.true);"] } }],
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/users" }
+    },
+    {
+      "name": "08 Create temp user -> 201",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status 201', () => pm.response.to.have.status(201));", "pm.collectionVariables.set('userId', pm.response.json()._id);"] } }],
+      "request": { "auth": { "type": "noauth" }, "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"name\":\"Temp User\",\"email\":\"temp{{$timestamp}}@test.com\",\"password\":\"secret123\"}" }, "url": "{{baseUrl}}/users" }
+    },
+    {
+      "name": "09 Get one -> 200",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"] } }],
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/users/{{userId}}" }
+    },
+    {
+      "name": "10 Invalid ID -> 400",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status 400', () => pm.response.to.have.status(400));"] } }],
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/users/123" }
+    },
+    {
+      "name": "11 Unknown ID -> 404",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status 404', () => pm.response.to.have.status(404));"] } }],
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/users/64b7f0c2a1b2c3d4e5f60789" }
+    },
+    {
+      "name": "12 Update user -> 200",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));", "pm.test('Name updated', () => pm.expect(pm.response.json().name).to.eql('Temp Updated'));"] } }],
+      "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"name\":\"Temp Updated\"}" }, "url": "{{baseUrl}}/users/{{userId}}" }
+    },
+    {
+      "name": "13 Update to taken email -> 409",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status 409', () => pm.response.to.have.status(409));"] } }],
+      "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"email\":\"{{email}}\"}" }, "url": "{{baseUrl}}/users/{{userId}}" }
+    },
+    {
+      "name": "14 Delete user -> 200",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"] } }],
+      "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/users/{{userId}}" }
+    },
+    {
+      "name": "15 Delete again -> 404",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status 404', () => pm.response.to.have.status(404));"] } }],
+      "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/users/{{userId}}" }
+    }
+  ]
+}
